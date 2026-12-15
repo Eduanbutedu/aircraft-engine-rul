@@ -49,7 +49,7 @@ export default function EngineScene() {
               <p className="eyebrow">CENG499 / NASA C-MAPSS and N-CMAPSS</p>
               <h1>How much life does this engine have left?</h1>
               <p className="lead">
-                Eleven models read the sensors of a turbofan and estimate the flight cycles left before failure. Tested on 707
+                Eleven models read the sensors of an aircraft turbofan engine and estimate the flight cycles left before failure. Tested on 707
                 engines, five seeds each, with engine-wise validation.
               </p>
               <div className="hero-actions">
