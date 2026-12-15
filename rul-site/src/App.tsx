@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import EngineScene from './components/EngineScene'
 import Explorer from './components/Explorer'
+import Analyze from './components/Analyze'
 import Comparison from './components/Comparison'
 import Shap from './components/Shap'
 import Beyond from './components/Beyond'
@@ -8,6 +9,7 @@ import Beyond from './components/Beyond'
 const NAV = [
   ['#engine', 'The engine'],
   ['#explorer', 'Explorer'],
+  ['#analyze', 'Analyze'],
   ['#comparison', 'Comparison'],
   ['#explainability', 'Explainability'],
   ['#ncmapss', 'N-CMAPSS'],
@@ -63,6 +65,7 @@ export default function App() {
       <main>
         <EngineScene />
         <Explorer />
+        <Analyze />
         <Comparison />
         <Shap />
         <Beyond />
@@ -91,8 +94,9 @@ export default function App() {
             Engineering, CENG499 graduation project, 2026.
           </p>
           <p>
-            The models were trained in advance; this page shows saved predictions. Explorer predictions come from the seed-0
-            models, interval widths from the mean of five seeds. Data: NASA C-MAPSS and N-CMAPSS (Saxena et al. 2008; Arias Chao
+            The models were trained in advance; nothing is trained on this page. The explorer shows saved predictions of the seed-0
+            models (interval widths from the mean of five seeds); the Analyze section runs the seed-0 XGBoost and LightGBM models
+            in the browser. Data: NASA C-MAPSS and N-CMAPSS (Saxena et al. 2008; Arias Chao
             et al. 2021). The 3D engine is a simplified illustration, not a model of the simulated engine.
           </p>
         </div>

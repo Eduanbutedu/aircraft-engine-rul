@@ -19,7 +19,7 @@ What the study covers:
 |---|---|
 | `src/` | Python modules imported by the notebooks (final versions) |
 | `notebooks/` | Colab notebooks: `01_data_download`, `02_classical_models` (CPU), `03_deep_learning` (GPU) |
-| `rul-site/` | Static results website (Vite + React + TypeScript); data in `rul-site/public/data/` |
+| `rul-site/` | Static results website (Vite + React + TypeScript); data in `rul-site/public/data/`, exported XGBoost and LightGBM models in `rul-site/public/models/` |
 | `app/` | Local Streamlit tool that runs the saved seed-0 models on one engine (no training) |
 | `data/` | Empty; place the NASA files here (see below) |
 
@@ -90,7 +90,16 @@ npm run dev      # development server
 npm run build    # static build into dist/
 ```
 
-No model runs in the browser. All predictions were computed once in Colab with the seed-0 models and stored in `rul-site/public/data/cmapss_FD00x.json`; summary numbers are in `rul-site/src/data/summary.ts`.
+The engine explorer shows predictions computed once in Colab with the seed-0 models and stored in `rul-site/public/data/cmapss_FD00x.json`; summary numbers are in `rul-site/src/data/summary.ts`.
+
+The Analyze section runs the seed-0 XGBoost and LightGBM models in the browser, on a sample engine or on a C-MAPSS file chosen by the user (the file is not uploaded). The trees and the preprocessing parameters are exported from `app/models` into `rul-site/public/models/` (about 5 MB in total; one subset is downloaded at a time), and the JavaScript port reproduces the Python predictions exactly on every cycle of the 707 test engines:
+
+```bash
+pip install -r requirements.txt
+python rul-site/scripts/export_models.py app rul-site/public /tmp/rul_reference
+cd rul-site
+node --experimental-strip-types scripts/check_infer.ts ../app/data /tmp/rul_reference   # expected difference: 0
+```
 
 ## Local prediction tool
 
