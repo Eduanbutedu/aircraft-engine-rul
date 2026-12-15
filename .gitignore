@@ -1,0 +1,43 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Node / site build
+node_modules/
+dist/
+dist-ssr/
+.vercel/
+*.local
+
+# Data, trained models and results: too large, see README
+/data/*
+!/data/README.md
+/app/data/*
+!/app/data/README.md
+/app/models/*
+!/app/models/README.md
+!/app/models/best_params_dl_v2.json
+/results/
+/models/
+*.joblib
+*.pt
+*.pth
+*.parquet
+*.h5
+*.db
+*.npz
+*.zip
+
+# Secrets
+.env
+.env.*
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

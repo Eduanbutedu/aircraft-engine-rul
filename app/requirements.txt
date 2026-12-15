@@ -1,0 +1,10 @@
+# Same versions as the experiments (the saved models need them)
+scikit-learn==1.6.1
+xgboost==3.4.1
+lightgbm==4.6.0
+pandas==2.2.3
+numpy==2.4.6
+joblib
+streamlit>=1.50
+altair
+torch

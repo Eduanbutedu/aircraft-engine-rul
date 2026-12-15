@@ -1,0 +1,222 @@
+{
+  "FD001_LSTM": {
+    "subset": "FD001",
+    "model": "LSTM",
+    "window": 30,
+    "cv_rmse": 14.424420244337638,
+    "arch": {
+      "hidden": 64,
+      "layers": 1,
+      "dropout": 0.09091248360355031
+    },
+    "train_kw": {
+      "lr": 6.981203125151329e-05,
+      "weight_decay": 8.179499475211674e-06,
+      "batch_size": 128,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD001_CNN_LSTM": {
+    "subset": "FD001",
+    "model": "CNN_LSTM",
+    "window": 30,
+    "cv_rmse": 15.295529100976612,
+    "arch": {
+      "channels": 32,
+      "kernel": 7,
+      "hidden": 128,
+      "dropout": 0.2709272840416047
+    },
+    "train_kw": {
+      "lr": 0.00018368031736756848,
+      "weight_decay": 3.177936051041408e-06,
+      "batch_size": 512,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD001_CNN1D": {
+    "subset": "FD001",
+    "model": "CNN1D",
+    "window": 30,
+    "cv_rmse": 15.202611466756967,
+    "arch": {
+      "channels": 64,
+      "kernel": 3,
+      "dropout": 0.243777745797384
+    },
+    "train_kw": {
+      "lr": 0.00015679776444277608,
+      "weight_decay": 9.896341366605434e-05,
+      "batch_size": 128,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD002_LSTM": {
+    "subset": "FD002",
+    "model": "LSTM",
+    "window": 30,
+    "cv_rmse": 16.12892544086618,
+    "arch": {
+      "hidden": 128,
+      "layers": 2,
+      "dropout": 0.12359879366940951
+    },
+    "train_kw": {
+      "lr": 0.0006910282087185391,
+      "weight_decay": 3.857327198751895e-06,
+      "batch_size": 512,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD002_CNN_LSTM": {
+    "subset": "FD002",
+    "model": "CNN_LSTM",
+    "window": 30,
+    "cv_rmse": 16.79755734875593,
+    "arch": {
+      "channels": 32,
+      "kernel": 3,
+      "hidden": 128,
+      "dropout": 0.3779858466367406
+    },
+    "train_kw": {
+      "lr": 0.00023938694821943024,
+      "weight_decay": 5.940829155976293e-05,
+      "batch_size": 512,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD002_CNN1D": {
+    "subset": "FD002",
+    "model": "CNN1D",
+    "window": 30,
+    "cv_rmse": 16.5129787005891,
+    "arch": {
+      "channels": 64,
+      "kernel": 3,
+      "dropout": 0.13408814252561876
+    },
+    "train_kw": {
+      "lr": 5.197180370216893e-05,
+      "weight_decay": 1.3004260869985638e-05,
+      "batch_size": 128,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD003_LSTM": {
+    "subset": "FD003",
+    "model": "LSTM",
+    "window": 30,
+    "cv_rmse": 13.083679774575259,
+    "arch": {
+      "hidden": 64,
+      "layers": 1,
+      "dropout": 0.1432606890756393
+    },
+    "train_kw": {
+      "lr": 0.0027355988040947874,
+      "weight_decay": 1.1560198986984794e-05,
+      "batch_size": 512,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD003_CNN_LSTM": {
+    "subset": "FD003",
+    "model": "CNN_LSTM",
+    "window": 30,
+    "cv_rmse": 14.144594647609662,
+    "arch": {
+      "channels": 32,
+      "kernel": 7,
+      "hidden": 64,
+      "dropout": 0.1987013398345748
+    },
+    "train_kw": {
+      "lr": 0.001205149232434613,
+      "weight_decay": 6.151148679854542e-06,
+      "batch_size": 512,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD003_CNN1D": {
+    "subset": "FD003",
+    "model": "CNN1D",
+    "window": 30,
+    "cv_rmse": 13.79999867160822,
+    "arch": {
+      "channels": 64,
+      "kernel": 3,
+      "dropout": 0.06970653547613313
+    },
+    "train_kw": {
+      "lr": 0.00010603606236464285,
+      "weight_decay": 7.188825654501315e-05,
+      "batch_size": 128,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD004_LSTM": {
+    "subset": "FD004",
+    "model": "LSTM",
+    "window": 30,
+    "cv_rmse": 15.329556226673995,
+    "arch": {
+      "hidden": 64,
+      "layers": 1,
+      "dropout": 0.36916871399477613
+    },
+    "train_kw": {
+      "lr": 0.00015690112197261637,
+      "weight_decay": 4.177665431915701e-06,
+      "batch_size": 128,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD004_CNN_LSTM": {
+    "subset": "FD004",
+    "model": "CNN_LSTM",
+    "window": 30,
+    "cv_rmse": 16.237897065295485,
+    "arch": {
+      "channels": 128,
+      "kernel": 3,
+      "hidden": 128,
+      "dropout": 0.15071737504691318
+    },
+    "train_kw": {
+      "lr": 0.00292985399952144,
+      "weight_decay": 3.222064948262703e-06,
+      "batch_size": 256,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  },
+  "FD004_CNN1D": {
+    "subset": "FD004",
+    "model": "CNN1D",
+    "window": 30,
+    "cv_rmse": 16.575426449273397,
+    "arch": {
+      "channels": 32,
+      "kernel": 3,
+      "dropout": 0.1784280864117031
+    },
+    "train_kw": {
+      "lr": 4.65311844520159e-05,
+      "weight_decay": 5.047803932330714e-05,
+      "batch_size": 128,
+      "max_epochs": 200,
+      "patience": 20
+    }
+  }
+}
