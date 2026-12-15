@@ -10,18 +10,19 @@ export const SUBSET_INFO: Record<Subset, { conditions: string; faults: string; t
   FD004: { conditions: 'Six operating conditions', faults: 'two fault modes (HPC, fan)', testEngines: 248 },
 }
 
+// Validated on the #0b0c0f card surface (dataviz palette check: lightness band, chroma, CVD separation)
 export const MODEL_COLORS: Record<string, string> = {
-  XGBoost: '#257de0',
-  LightGBM: '#2ca58d',
-  RF: '#8a63d2',
-  LSTM: '#f47230',
-  CNN1D: '#00b894',
-  'CNN-LSTM': '#9aa9b8',
-  Transformer: '#9aa9b8',
-  SVR: '#7d8c9b',
-  MLP: '#7d8c9b',
-  GRNN: '#6a7988',
-  LR: '#6a7988',
+  XGBoost: '#3d8bfd',
+  LSTM: '#e8641f',
+  CNN1D: '#12a585',
+  RF: '#9a6cdc',
+  LightGBM: '#b98f12',
+  'CNN-LSTM': '#5b606b',
+  Transformer: '#5b606b',
+  SVR: '#5b606b',
+  MLP: '#5b606b',
+  GRNN: '#5b606b',
+  LR: '#5b606b',
 }
 
 export const SITE_MODELS = ['XGBoost', 'LightGBM', 'RF', 'LSTM', 'CNN1D'] as const

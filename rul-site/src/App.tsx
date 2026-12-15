@@ -1,89 +1,99 @@
-import Hero from './components/Hero'
+import { useEffect, useState } from 'react'
+import EngineScene from './components/EngineScene'
 import Explorer from './components/Explorer'
 import Comparison from './components/Comparison'
 import Shap from './components/Shap'
 import Beyond from './components/Beyond'
 
-function Mark() {
-  return (
-    <svg className="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      {[0, 60, 120, 180, 240, 300].map((a) => (
-        <path key={a} d="M10 10 L10 3.2 Q12.4 4 12.6 6.4 Z" fill="currentColor" transform={`rotate(${a} 10 10)`} opacity=".85" />
-      ))}
-      <circle cx="10" cy="10" r="1.6" fill="var(--night)" />
-    </svg>
-  )
-}
+const NAV = [
+  ['#engine', 'The engine'],
+  ['#explorer', 'Explorer'],
+  ['#comparison', 'Comparison'],
+  ['#explainability', 'Explainability'],
+  ['#ncmapss', 'N-CMAPSS'],
+  ['#limits', 'Limits'],
+] as const
 
-function Limits() {
+const LIMITS = [
+  ['Both datasets are simulations', 'C-MAPSS and N-CMAPSS come from NASA engine simulations. We have not shown that the results hold for real engines.'],
+  ['The label is an assumption', 'The remaining life is capped at 125 cycles, which assumes that wear starts at the same point in every engine. Part of the mid-life error comes from this.'],
+  ['Intervals are not guarantees', 'Intervals with a 90% target covered 87.6% to 92.0% of the test engines. Most misses are on the unsafe side: the true life is below the lower bound.'],
+  ['Small differences cannot be resolved', 'On the 100-engine test sets the 95% interval of a single model is 4 to 6 cycles wide, so differences of a few tenths cannot be resolved. We make no "best model" claim.'],
+] as const
+
+function Nav() {
+  const [open, setOpen] = useState(false)
+  const [solid, setSolid] = useState(false)
+  useEffect(() => {
+    // transparent over the engine scene, solid once the results start
+    const on = () => {
+      const scene = document.getElementById('engine')
+      setSolid(scrollY > (scene ? scene.offsetTop + scene.offsetHeight - 80 : innerHeight))
+    }
+    on()
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [])
+  useEffect(() => {
+    if (!open) return
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    addEventListener('keydown', esc)
+    return () => removeEventListener('keydown', esc)
+  }, [open])
   return (
-    <section id="limits">
+    <header className={`nav${solid ? ' solid' : ''}${open ? ' open' : ''}`}>
       <div className="wrap">
-        <div className="section-head">
-          <h2>Limits of the results</h2>
-          <p className="lead">
-            The explorer opens with engine 16 of FD003 because it is the most instructive case in this study. The record
-            is 126 cycles long and the label says degradation starts at cycle 57, yet the sensors show no degradation in
-            all 126 cycles. No model can predict a degradation it cannot see.
-          </p>
-        </div>
-        <div className="limits">
-          <div>
-            <h3>Both datasets are simulations</h3>
-            <p>C-MAPSS and N-CMAPSS come from NASA engine simulations. We have not shown that the results hold for real engines.</p>
-          </div>
-          <div>
-            <h3>The label is an assumption</h3>
-            <p>The remaining life is capped at 125 cycles, which assumes that degradation starts at the same point in every engine. Part of the error in mid-life comes from this.</p>
-          </div>
-          <div>
-            <h3>Intervals are not guarantees</h3>
-            <p>Intervals with a 90% target covered 87.6% to 92.0% of the test engines. Most misses are on the unsafe side: the true life is below the lower bound.</p>
-          </div>
-          <div>
-            <h3>Small differences cannot be resolved</h3>
-            <p>On the 100-engine test sets, the 95% interval of a single model is 4 to 6 cycles wide. Differences of a few tenths reported in the literature cannot be resolved on these sets, so we make no "best model" claim.</p>
-          </div>
-        </div>
+        <a className="brand" href="#top" onClick={() => setOpen(false)}>Aircraft Engine RUL</a>
+        <button type="button" className="menu-btn" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
+          <span className="sr">Menu</span><i /><i />
+        </button>
+        <nav id="site-nav" aria-label="Sections">
+          {NAV.map(([href, label]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
+        </nav>
       </div>
-    </section>
+    </header>
   )
 }
 
 export default function App() {
   return (
     <>
-      <header className="topbar">
-        <div className="wrap">
-          <a className="brand" href="#top"><Mark />Aircraft engine RUL prediction</a>
-          <nav className="nav" aria-label="Sections">
-            <a href="#explorer">Engine explorer</a>
-            <a href="#comparison">Comparison</a>
-            <a href="#explainability">Explainability</a>
-            <a href="#ncmapss">N-CMAPSS</a>
-            <a href="#limits">Limits</a>
-          </nav>
-        </div>
-      </header>
+      <a className="skip" href="#explorer">Skip to the results</a>
+      <Nav />
       <main>
-        <Hero />
+        <EngineScene />
         <Explorer />
         <Comparison />
         <Shap />
         <Beyond />
-        <Limits />
+        <section id="limits" className="section">
+          <div className="wrap">
+            <div className="section-head">
+              <p className="eyebrow">Limits</p>
+              <h2 className="h2">What these results do not show</h2>
+            </div>
+            <div className="grid-4">
+              {LIMITS.map(([h, p], i) => (
+                <div className="card limit" key={h}>
+                  <span className="limit-n">0{i + 1}</span>
+                  <h3 className="card-title">{h}</h3>
+                  <p className="note">{p}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
-      <footer>
+      <footer className="foot">
         <div className="wrap">
           <p>
             Hasan Canbaz and Esmanur Erbalc&#305;. Supervisor: Dr. Shahaboddin Daneshvar. Hasan Kalyoncu University, Computer
             Engineering, CENG499 graduation project, 2026.
           </p>
           <p>
-            The models were trained in advance; this page only shows saved predictions. Predictions in the explorer come from
-            the seed-0 models, interval widths from the mean of five seeds. Data: NASA C-MAPSS and N-CMAPSS (Saxena et al. 2008;
-            Arias Chao et al. 2021).
+            The models were trained in advance; this page shows saved predictions. Explorer predictions come from the seed-0
+            models, interval widths from the mean of five seeds. Data: NASA C-MAPSS and N-CMAPSS (Saxena et al. 2008; Arias Chao
+            et al. 2021). The 3D engine is a simplified illustration, not a model of the simulated engine.
           </p>
         </div>
       </footer>

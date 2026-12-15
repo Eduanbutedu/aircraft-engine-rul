@@ -1,36 +1,49 @@
 import { scaleLinear } from 'd3-scale'
 import { MODEL_COLORS, NCMAPSS, ORACLE, TRANSFER, TRANSFER_CONSTANT, TRANSFER_INDOMAIN } from '../data/summary'
 import { useSize } from '../lib/data'
+import { Card, GRID, HeroNumber, INK, Legend, MUTED, TipRow, useInView, useTip } from '../lib/chart'
+import { barPath, colPath } from '../lib/paths'
 
-function Dumbbell() {
+const RAW = '#3a3e47'
+const GOOD = '#5fd3b0'
+const drop = (r: { raw: number; residual: number }) => 1 - r.residual / r.raw
+const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b); const k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2 }
+
+function Pairs() {
   const { ref, width } = useSize<HTMLDivElement>()
-  const w = Math.max(300, width), rowH = 28, top = 10, lw = 60
-  const h = top + NCMAPSS.length * rowH + 30
-  const x = scaleLinear().domain([0, 26]).range([lw, w - 16])
+  const tip = useTip()
+  const w = Math.max(300, width), h = 250, m = { l: 28, r: 4, t: 24, b: 28 }
+  const band = (w - m.l - m.r) / NCMAPSS.length
+  const bw = Math.max(5, Math.min(10, band * 0.24))
+  const narrow = band < 46
+  const y = scaleLinear().domain([0, 26]).range([h - m.b, m.t])
   return (
-    <div ref={ref}>
-      <svg width="100%" height={h} role="img" aria-label="Test RMSE with raw and residual features on the N-CMAPSS subsets">
-        {[0, 5, 10, 15, 20, 25].map((t) => (
-          <g key={t} className="axis"><line x1={x(t)} x2={x(t)} y1={top - 4} y2={top + NCMAPSS.length * rowH} /><text x={x(t)} y={h - 10} textAnchor="middle">{t}</text></g>
-        ))}
-        {NCMAPSS.map((r, k) => {
-          const cy = top + k * rowH + rowH / 2
-          return (
-            <g key={r.subset}>
-              <text x={lw - 10} y={cy + 4} textAnchor="end" style={{ fontSize: 12 }} fill="var(--dim)">{r.subset}</text>
-              <line x1={x(r.residual)} x2={x(r.raw)} y1={cy} y2={cy} stroke="var(--dim)" strokeWidth="1.5" />
-              <circle cx={x(r.raw)} cy={cy} r="4.5" fill="var(--night)" stroke="var(--dim)" strokeWidth="1.5" />
-              <circle cx={x(r.residual)} cy={cy} r="5" fill="#8fd3ff" />
-              <text x={x(r.raw) + 10} y={cy + 4} className="num" style={{ fontSize: 10 }} fill="var(--faint)">-{(100 * (1 - r.residual / r.raw)).toFixed(0)}%</text>
+    <div className="plot" ref={tip.box}>
+      <div ref={ref}>
+        <svg width="100%" height={h} role="img" aria-label="Test RMSE with raw sensors and with residual features on the nine N-CMAPSS subsets">
+          {[0, 10, 20].map((t) => (
+            <g key={t}>
+              <line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} stroke={GRID} />
+              <text className="ax" x={m.l - 6} y={y(t) + 4} textAnchor="end">{t}</text>
             </g>
-          )
-        })}
-      </svg>
-      <div className="legend">
-        <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#8aa0b4" strokeWidth="1.5" /></svg>Raw sensors</span>
-        <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#8fd3ff" /></svg>Residual features</span>
-        <span>Test RMSE per flight; best tree model</span>
+          ))}
+          {NCMAPSS.map((r, i) => {
+            const cx = m.l + band * i + band / 2
+            return (
+              <g key={r.subset} onPointerMove={(e) => tip.show(e.clientX, e.clientY, (
+                <><div className="tip-title">{r.subset}</div><TipRow color="#6b6f7b" label="Raw sensors" value={r.raw.toFixed(2)} /><TipRow color={INK} label="Residual features" value={r.residual.toFixed(2)} /><TipRow label="Change" value={`-${(drop(r) * 100).toFixed(0)}%`} /></>
+              ))} onPointerLeave={tip.hide}>
+                <rect x={cx - band / 2} y={m.t} width={band} height={h - m.t - m.b} fill="transparent" />
+                <path className="grow" style={{ transitionDelay: `${i * 0.05}s` }} d={colPath(cx - bw - 1, y(0), y(r.raw), bw)} fill={RAW} />
+                <path className="grow" style={{ transitionDelay: `${i * 0.05 + 0.08}s` }} d={colPath(cx + 1, y(0), y(r.residual), bw)} fill={INK} />
+                <text className="ax" x={cx} y={y(r.raw) - 7} textAnchor="middle" style={{ fill: GOOD, fontSize: narrow ? 9.5 : undefined }}>-{(drop(r) * 100).toFixed(0)}%</text>
+                <text className="ax" x={cx} y={h - 8} textAnchor="middle" style={{ fill: '#a2a6b2' }}>{narrow ? r.subset.slice(2) : r.subset}</text>
+              </g>
+            )
+          })}
+        </svg>
       </div>
+      {tip.el}
     </div>
   )
 }
@@ -38,98 +51,115 @@ function Dumbbell() {
 function Oracle() {
   const max = 18
   return (
-    <div>
-      {ORACLE.map((o) => (
-        <div key={o.label} style={{ display: 'grid', gridTemplateColumns: '1fr 56px', gap: 12, alignItems: 'center', marginBottom: 12 }}>
-          <div>
-            <div style={{ fontSize: 13, color: o.measurable ? 'var(--ink)' : 'var(--dim)', marginBottom: 4 }}>{o.label}</div>
-            <div style={{ height: 10, borderRadius: 2, width: `${(o.value / max) * 100}%`, background: o.measurable ? '#8fd3ff' : 'transparent', border: o.measurable ? 0 : '1px dashed var(--dim)' }} />
+    <div className="hbars">
+      {ORACLE.map((o, i) => (
+        <div key={o.label} className="hbar">
+          <div className="hbar-top"><span style={{ color: o.measurable ? INK : '#8b8f9a' }}>{o.label}</span><span className="num">{o.value.toFixed(2)}</span></div>
+          <div className="hbar-track">
+            <div className={`hbar-fill growx${o.measurable ? '' : ' ghost'}`} style={{ width: `${(o.value / max) * 100}%`, transitionDelay: `${i * 0.08}s` }} />
           </div>
-          <span className="num" style={{ textAlign: 'right' }}>{o.value.toFixed(2)}</span>
         </div>
       ))}
-      <p className="note">DS02, RF, test RMSE per flight. Dashed bars use information that cannot be measured on a real engine.</p>
     </div>
   )
 }
 
 function Transfer() {
   const { ref, width } = useSize<HTMLDivElement>()
-  const w = Math.max(300, width), rowH = 34, top = 24, lw = 86
-  const h = top + TRANSFER.length * rowH + 30
-  const x = scaleLinear().domain([0, 0.36]).range([lw, w - 60])
-  const col = (m: string) => MODEL_COLORS[m] ?? '#7d8c9b'
+  const tip = useTip()
+  const narrow = width < 420
+  const w = Math.max(300, width), row = 30, top = 26, lw = 80, rw = narrow ? 44 : 56
+  const h = top + TRANSFER.length * row + 22
+  const x = scaleLinear().domain([0, 0.36]).range([lw, w - rw])
   return (
-    <div ref={ref}>
-      <svg width="100%" height={h} role="img" aria-label="Median error of the models in zero-shot transfer">
-        <rect x={x(TRANSFER_INDOMAIN.min)} width={x(TRANSFER_INDOMAIN.max) - x(TRANSFER_INDOMAIN.min)} y={top - 8} height={TRANSFER.length * rowH} fill="#8fd3ff" opacity=".12" />
-        <text x={x(TRANSFER_INDOMAIN.min)} y={top - 12} style={{ fontSize: 11 }} fill="var(--dim)">models trained on the target</text>
-        <line x1={x(TRANSFER_CONSTANT.mae)} x2={x(TRANSFER_CONSTANT.mae)} y1={top - 8} y2={top + TRANSFER.length * rowH} stroke="var(--amber)" strokeDasharray="4 4" />
-        <text x={x(TRANSFER_CONSTANT.mae) + 6} y={top - 12} style={{ fontSize: 11 }} fill="var(--amber)">constant prediction</text>
-        {[0, 0.1, 0.2, 0.3].map((t) => <g key={t} className="axis"><text x={x(t)} y={h - 10} textAnchor="middle">{t.toFixed(1)}</text></g>)}
-        {TRANSFER.map((r, k) => {
-          const cy = top + k * rowH + rowH / 2
-          return (
-            <g key={r.model}>
-              <text x={lw - 10} y={cy + 4} textAnchor="end" style={{ fontSize: 12 }} fill={r.significant ? 'var(--ink)' : 'var(--faint)'}>{r.model}</text>
-              <circle cx={x(r.mae)} cy={cy} r="6" fill={r.significant ? col(r.model) : 'var(--night)'} stroke={col(r.model)} strokeWidth="2" />
-              <text x={w - 4} y={cy + 4} textAnchor="end" className="num" style={{ fontSize: 11 }} fill="var(--dim)">{r.better}/39</text>
+    <div className="plot" ref={tip.box}>
+      <div ref={ref}>
+        <svg width="100%" height={h} role="img" aria-label="Median error of each model in zero-shot transfer, against a constant prediction">
+          <rect x={x(TRANSFER_INDOMAIN.min)} width={x(TRANSFER_INDOMAIN.max) - x(TRANSFER_INDOMAIN.min)} y={top - 6} height={TRANSFER.length * row} fill={GOOD} opacity=".12" />
+          <text className="ax" x={x(TRANSFER_INDOMAIN.min)} y={top - 12} style={{ fill: GOOD }}>{narrow ? 'in-domain' : 'trained on the target'}</text>
+          <line x1={x(TRANSFER_CONSTANT.mae)} x2={x(TRANSFER_CONSTANT.mae)} y1={top - 6} y2={top + TRANSFER.length * row} stroke="#ffb070" strokeDasharray="3 4" />
+          <text className="ax" x={x(TRANSFER_CONSTANT.mae)} y={top - 12} textAnchor="middle" style={{ fill: '#ffb070' }}>constant</text>
+          {[0, 0.1, 0.2, 0.3].map((t) => (
+            <g key={t}>
+              <line x1={x(t)} x2={x(t)} y1={top - 6} y2={top + TRANSFER.length * row} stroke={GRID} />
+              <text className="ax" x={x(t)} y={h - 4} textAnchor="middle">{t.toFixed(1)}</text>
             </g>
-          )
-        })}
-      </svg>
-      <p className="note">
-        Median error (fraction of remaining life) over the 39 test engines of the 9 subsets. Right: number of engines where
-        the model beats the constant prediction. A filled dot means significantly better than the constant (Wilcoxon, Holm).
-      </p>
+          ))}
+          {TRANSFER.map((r, i) => {
+            const cy = top + i * row + row / 2
+            return (
+              <g key={r.model} onPointerMove={(e) => tip.show(e.clientX, e.clientY, (
+                <><div className="tip-title">{r.model}</div><TipRow label="Median error" value={r.mae.toFixed(3)} /><TipRow label="Beats constant" value={`${r.better} of 39`} /><TipRow label="Late, last 20%" value={`+${r.late.toFixed(2)}`} /></>
+              ))} onPointerLeave={tip.hide}>
+                <rect x={0} y={cy - row / 2} width={w} height={row} fill="transparent" />
+                <circle cx={6} cy={cy} r={3.5} fill={MODEL_COLORS[r.model] ?? MUTED} />
+                <text className="lab" x={16} y={cy + 4} style={{ fill: r.significant ? INK : '#8b8f9a' }}>{r.model}</text>
+                <path className="growx" style={{ transitionDelay: `${i * 0.05}s` }} d={barPath(x(0), x(r.mae), cy - 3, 6)} fill={r.significant ? INK : '#3d414b'} />
+                <text className="val" x={w - 2} y={cy + 4} textAnchor="end" style={{ fill: r.significant ? INK : '#8b8f9a' }}>{r.better}/39</text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+      {tip.el}
     </div>
   )
 }
 
 export default function Beyond() {
+  const v1 = useInView<HTMLElement>()
+  const v2 = useInView<HTMLDivElement>()
+  const med = median(NCMAPSS.map(drop))
   return (
-    <section id="ncmapss">
+    <section id="ncmapss" className="section" ref={v1.ref}>
       <div className="wrap">
         <div className="section-head">
-          <h2>Closer to real flight conditions: <span className="nowrap">N-CMAPSS</span></h2>
+          <p className="eyebrow">N-CMAPSS</p>
+          <h2 className="h2">Closer to real flight conditions</h2>
           <p className="lead">
-            In N-CMAPSS the engines run under changing flight conditions. For each sensor we fitted a model of "what a healthy
-            engine would read in this condition" on the first 15 flights of the engine and used the deviation of the measured
-            value from it as a feature.
+            In N-CMAPSS the engines fly real flight profiles. For each sensor we fitted what a healthy engine would read in the
+            current condition, on the first 15 flights, and used the deviation from it as a feature.
           </p>
         </div>
-        <div className="two-col">
-          <div className="panel">
-            <h3>The error fell on all nine subsets</h3>
-            <Dumbbell />
-          </div>
-          <div className="panel">
-            <h3>How close residuals get to the true health state</h3>
+        <div className={`grid-2 wide-left${v1.on ? ' on' : ''}`}>
+          <Card title="Raw sensors against residual features" desc="Test RMSE per flight, best tree model, five seeds">
+            <HeroNumber value={`-${Math.round(med * 100)}%`} label="median error change" chip={`all ${NCMAPSS.length} subsets improve`} />
+            <Pairs />
+            <Legend items={[{ color: RAW, label: 'Raw sensors' }, { color: INK, label: 'Residual features' }]} />
+          </Card>
+          <Card title="How close residuals get to the true health" desc="DS02, RF, test RMSE per flight">
+            <HeroNumber value="86%" label="of the gap to the oracle closed" chip="using only measurable data" />
             <Oracle />
-            <p className="note">Residuals close about 86% of the gap between the raw sensors and the oracle.</p>
-          </div>
+            <p className="note">Dashed bars use information that cannot be measured on a real engine.</p>
+          </Card>
         </div>
 
-        <div className="section-head" style={{ marginTop: 72 }}>
-          <h2>Transfer without target labels: <span className="nowrap">C-MAPSS to N-CMAPSS</span></h2>
+        <div className="section-head" style={{ marginTop: 96 }}>
+          <p className="eyebrow">Transfer</p>
+          <h2 className="h2">C-MAPSS to N-CMAPSS without target labels</h2>
           <p className="lead">
             The models were trained on C-MAPSS only (FD002 and FD004) and tested on N-CMAPSS without seeing any of its labels.
             The shared representation is again the residual features.
           </p>
         </div>
-        <div className="two-col">
-          <div className="panel"><Transfer /></div>
-          <div>
-            <p className="callout">
-              RF and the LSTM are significantly better than an uninformed constant prediction (34 and 29 of 39 engines).
-              Boosting, Ridge and CNN1D did not transfer; CNN1D is even worse than the constant.
+        <div ref={v2.ref} className={`grid-2 wide-left${v2.on ? ' on' : ''}`}>
+          <Card title="Zero-shot median error" desc="Fraction of remaining life, 39 test engines of the 9 subsets">
+            <HeroNumber value={<>34<small>/39</small></>} label="engines where RF beats a constant guess" chip="RF, LSTM significant" />
+            <Transfer />
+            <Legend items={[{ color: INK, label: 'Significantly better than constant (Wilcoxon, Holm)' }, { color: '#3d414b', label: 'Not significant' }]} />
+          </Card>
+          <Card title="Not enough on its own" desc="What the numbers mean for maintenance">
+            <p className="body-text">
+              RF and the LSTM beat an uninformed constant prediction. Boosting, Ridge and CNN1D did not transfer; CNN1D is even
+              worse than the constant.
             </p>
-            <p className="note" style={{ marginTop: 18 }}>
-              Close to failure, even the models that transfer overestimate the remaining life: in the last 20% of life the
-              LSTM is on average +0.20 late and RF +0.31. The error is about three times that of models trained on the target.
-              Zero-shot transfer alone is not enough for maintenance decisions.
+            <HeroNumber value="+0.31" label="RF, late in the last 20% of life" chip="unsafe side" tone="bad" />
+            <p className="note">
+              Close to failure even the models that transfer overestimate the remaining life (LSTM +0.20, RF +0.31). The error is
+              about three times that of models trained on the target, so zero-shot transfer alone is not enough for maintenance
+              decisions.
             </p>
-          </div>
+          </Card>
         </div>
       </div>
     </section>
