@@ -18,7 +18,7 @@ const NAV = [
 
 const LIMITS = [
   ['Both datasets are simulations', 'C-MAPSS and N-CMAPSS come from NASA engine simulations. We have not shown that the results hold for real engines.'],
-  ['The label is an assumption', 'The remaining life is capped at 125 cycles, which assumes that wear starts at the same point in every engine. Part of the mid-life error comes from this.'],
+  ['The label is an assumption', 'The remaining life is capped at 125 cycles, which assumes that wear starts at the same point in every engine. Part of the mid-life error may come from this.'],
   ['Intervals are not guarantees', 'Intervals with a 90% target covered 87.6% to 92.0% of the test engines. Most misses are on the unsafe side: the true life is below the lower bound.'],
   ['Small differences cannot be resolved', 'On the 100-engine test sets the 95% interval of a single model is 4 to 6 cycles wide, so differences of a few tenths cannot be resolved. We make no "best model" claim.'],
 ] as const

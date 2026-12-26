@@ -68,18 +68,18 @@ function Transfer() {
   const { ref, width } = useSize<HTMLDivElement>()
   const tip = useTip()
   const narrow = width < 420
-  const w = Math.max(300, width), row = 30, top = 26, lw = 80, rw = narrow ? 44 : 56
+  const w = Math.max(300, width), row = 32, top = 26, lw = 80, rw = narrow ? 44 : 56
   const h = top + TRANSFER.length * row + 22
-  const x = scaleLinear().domain([0, 0.36]).range([lw, w - rw])
+  const x = scaleLinear().domain([0, 0.42]).range([lw, w - rw])
   return (
     <div className="plot" ref={tip.box}>
       <div ref={ref}>
-        <svg width="100%" height={h} role="img" aria-label="Median error of each model in zero-shot transfer, against a constant prediction">
+        <svg width="100%" height={h} role="img" aria-label="Median error of each model in zero-shot transfer with two ways of scaling the target data, against a constant prediction">
           <rect x={x(TRANSFER_INDOMAIN.min)} width={x(TRANSFER_INDOMAIN.max) - x(TRANSFER_INDOMAIN.min)} y={top - 6} height={TRANSFER.length * row} fill={GOOD} opacity=".12" />
           <text className="ax" x={x(TRANSFER_INDOMAIN.min)} y={top - 12} style={{ fill: GOOD }}>{narrow ? 'in-domain' : 'trained on the target'}</text>
-          <line x1={x(TRANSFER_CONSTANT.mae)} x2={x(TRANSFER_CONSTANT.mae)} y1={top - 6} y2={top + TRANSFER.length * row} stroke="#ffb070" strokeDasharray="3 4" />
-          <text className="ax" x={x(TRANSFER_CONSTANT.mae)} y={top - 12} textAnchor="middle" style={{ fill: '#ffb070' }}>constant</text>
-          {[0, 0.1, 0.2, 0.3].map((t) => (
+          <line x1={x(TRANSFER_CONSTANT)} x2={x(TRANSFER_CONSTANT)} y1={top - 6} y2={top + TRANSFER.length * row} stroke="#ffb070" strokeDasharray="3 4" />
+          <text className="ax" x={x(TRANSFER_CONSTANT)} y={top - 12} textAnchor="middle" style={{ fill: '#ffb070' }}>constant</text>
+          {[0, 0.1, 0.2, 0.3, 0.4].map((t) => (
             <g key={t}>
               <line x1={x(t)} x2={x(t)} y1={top - 6} y2={top + TRANSFER.length * row} stroke={GRID} />
               <text className="ax" x={x(t)} y={h - 4} textAnchor="middle">{t.toFixed(1)}</text>
@@ -89,13 +89,14 @@ function Transfer() {
             const cy = top + i * row + row / 2
             return (
               <g key={r.model} onPointerMove={(e) => tip.show(e.clientX, e.clientY, (
-                <><div className="tip-title">{r.model}</div><TipRow label="Median error" value={r.mae.toFixed(3)} /><TipRow label="Beats constant" value={`${r.better} of 39`} /><TipRow label="Late, last 20%" value={`+${r.late.toFixed(2)}`} /></>
+                <><div className="tip-title">{r.model}</div><TipRow color="#6b6f7b" label="Test engines in the scaling" value={r.planned.toFixed(3)} /><TipRow color={INK} label="Development engines only" value={r.devOnly.toFixed(3)} /><TipRow label="Beats constant" value={`${r.better} of 39`} /><TipRow label="Holm p" value={r.p < 0.001 ? '< 0.001' : r.p.toFixed(2)} /><TipRow label="Late, last 20%" value={`+${r.late.toFixed(2)}`} /></>
               ))} onPointerLeave={tip.hide}>
                 <rect x={0} y={cy - row / 2} width={w} height={row} fill="transparent" />
                 <circle cx={6} cy={cy} r={3.5} fill={MODEL_COLORS[r.model] ?? MUTED} />
-                <text className="lab" x={16} y={cy + 4} style={{ fill: r.significant ? INK : '#8b8f9a' }}>{r.model}</text>
-                <path className="growx" style={{ transitionDelay: `${i * 0.05}s` }} d={barPath(x(0), x(r.mae), cy - 3, 6)} fill={r.significant ? INK : '#3d414b'} />
-                <text className="val" x={w - 2} y={cy + 4} textAnchor="end" style={{ fill: r.significant ? INK : '#8b8f9a' }}>{r.better}/39</text>
+                <text className="lab" x={16} y={cy + 4} style={{ fill: INK }}>{r.model}</text>
+                <path className="growx" style={{ transitionDelay: `${i * 0.05}s` }} d={barPath(x(0), x(r.planned), cy - 7, 6)} fill={RAW} />
+                <path className="growx" style={{ transitionDelay: `${i * 0.05 + 0.08}s` }} d={barPath(x(0), x(r.devOnly), cy + 1, 6)} fill={INK} />
+                <text className="val" x={w - 2} y={cy + 4} textAnchor="end" style={{ fill: INK }}>{r.better}/39</text>
               </g>
             )
           })}
@@ -144,20 +145,21 @@ export default function Beyond() {
         </div>
         <div ref={v2.ref} className={`grid-2 wide-left${v2.on ? ' on' : ''}`}>
           <Card title="Zero-shot median error" desc="Fraction of remaining life, 39 test engines of the 9 subsets">
-            <HeroNumber value={<>34<small>/39</small></>} label="engines where RF beats a constant guess" chip="RF, LSTM significant" />
+            <HeroNumber value={<>24<small>/39</small></>} label="engines where RF and the LSTM each beat a constant guess" chip="not significant" tone="bad" />
             <Transfer />
-            <Legend items={[{ color: INK, label: 'Significantly better than constant (Wilcoxon, Holm)' }, { color: '#3d414b', label: 'Not significant' }]} />
+            <Legend items={[{ color: RAW, label: 'Scaling also uses the first 15 flights of the test engines' }, { color: INK, label: 'Scaling from development engines only (counts on the right)' }]} />
           </Card>
-          <Card title="Not enough on its own" desc="What the numbers mean for maintenance">
+          <Card title="No reliable gain without target labels" desc="What the numbers mean for maintenance">
             <p className="body-text">
-              RF and the LSTM beat an uninformed constant prediction. Boosting, Ridge and CNN1D did not transfer; CNN1D is even
-              worse than the constant.
+              In the planned test, RF and the LSTM were significantly better than a constant prediction, on 34 and 29 of 39
+              engines. That scaling also used the first 15 flights of the test engines. With scaling from the development engines
+              only, neither is significantly better, and the other four models are significantly worse.
             </p>
-            <HeroNumber value="+0.31" label="RF, late in the last 20% of life" chip="unsafe side" tone="bad" />
+            <HeroNumber value="+0.30" label="RF, late in the last 20% of life" chip="unsafe side" tone="bad" />
             <p className="note">
-              Close to failure even the models that transfer overestimate the remaining life (LSTM +0.20, RF +0.31). The error is
-              about three times that of models trained on the target, so zero-shot transfer alone is not enough for maintenance
-              decisions.
+              Close to failure both models overestimate the remaining life (LSTM +0.18, RF +0.30, as a fraction of total life).
+              Tree models and the LSTM trained on the target had errors about three times lower, so zero-shot transfer cannot
+              replace target data.
             </p>
           </Card>
         </div>

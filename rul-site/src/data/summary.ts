@@ -140,14 +140,18 @@ export const ORACLE = [
   { label: 'True health parameters (oracle)', value: 4.93, measurable: false },
 ]
 
-// Zero-shot transfer C-MAPSS (FD002+FD004) -> N-CMAPSS, 39 pooled test engines
+// Zero-shot transfer C-MAPSS (FD002+FD004) -> N-CMAPSS, 39 pooled test engines, median per-engine error.
+// planned: target scaling uses the first 15 flights of all engines, test engines included.
+// devOnly: scaling learned from the development engines only. better, late and p belong to devOnly
+// (p: Wilcoxon against the constant model, Holm-adjusted).
 export const TRANSFER = [
-  { model: 'LSTM', mae: 0.19, better: 29, significant: true, late: 0.202 },
-  { model: 'RF', mae: 0.209, better: 34, significant: true, late: 0.308 },
-  { model: 'LightGBM', mae: 0.242, better: 25, significant: false, late: 0.389 },
-  { model: 'XGBoost', mae: 0.254, better: 20, significant: false, late: 0.41 },
-  { model: 'Ridge', mae: 0.263, better: 19, significant: false, late: 0.185 },
-  { model: 'CNN1D', mae: 0.341, better: 12, significant: false, late: 0.629 },
+  { model: 'LSTM', planned: 0.19, devOnly: 0.217, better: 24, late: 0.1751, p: 0.131 },
+  { model: 'RF', planned: 0.209, devOnly: 0.245, better: 24, late: 0.2952, p: 0.259 },
+  { model: 'LightGBM', planned: 0.242, devOnly: 0.272, better: 14, late: 0.378, p: 0.043 },
+  { model: 'XGBoost', planned: 0.254, devOnly: 0.275, better: 11, late: 0.399, p: 0.021 },
+  { model: 'CNN1D', planned: 0.341, devOnly: 0.361, better: 7, late: 0.623, p: 0.000002 },
+  { model: 'Ridge', planned: 0.263, devOnly: 0.39, better: 9, late: 0.109, p: 0.00005 },
 ]
-export const TRANSFER_CONSTANT = { mae: 0.253, late: 0.403 }
+export const TRANSFER_CONSTANT = 0.253
+// tree ensembles and LSTM trained on the target (with the planned scaling)
 export const TRANSFER_INDOMAIN = { min: 0.06, max: 0.077 }
