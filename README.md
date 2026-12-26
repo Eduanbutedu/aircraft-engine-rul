@@ -18,7 +18,8 @@ What the study covers:
 | Path | Content |
 |---|---|
 | `src/` | Python modules imported by the notebooks (final versions) |
-| `notebooks/` | Colab notebooks: `01_data_download`, `02_classical_models` (CPU), `03_deep_learning` (GPU) |
+| `notebooks/` | Colab notebooks: `01_data_download`, `02_classical_models` (CPU), `03_deep_learning` (GPU), `04_flight_number_input` (CPU), `05_preprocessing_cv` (CPU), `06_devonly_transfer_and_search_seeds` (GPU) |
+| `scripts/` | `unplanned_tests.py`: the unplanned engine-level tests reported in the supplement; `reviewer_checks.py`: transfer without the first 15 flights and one-sided lower bounds, from stored predictions; `reviewer_checks_2.py`: intervals for the flight-number comparisons and the coverage, transfer on 32 engines, late-life errors of the flight-count references, from stored predictions; `search_seeds_xgb.py`: FD002 XGBoost searches with other sampler seeds; `search_seeds_summary.py`: table and intervals of the five searches per model |
 | `rul-site/` | Static results website (Vite + React + TypeScript); data in `rul-site/public/data/`, exported XGBoost and LightGBM models in `rul-site/public/models/` |
 | `app/` | Local Streamlit tool that runs the saved seed-0 models on one engine (no training) |
 | `data/` | Empty; place the NASA files here (see below) |
@@ -55,7 +56,7 @@ export RUL_DATA_DIR=/path/to/data
 
 ## Environment
 
-The experiments ran on Google Colab (Python 3.13; notebook `02` on a high-RAM CPU runtime, notebook `03` on a T4 GPU). Pinned versions are in `requirements.txt`:
+The experiments ran on Google Colab (Python 3.13; notebooks `02`, `04` and `05` on a high-RAM CPU runtime, notebook `03` on an NVIDIA L4 GPU for C-MAPSS and a T4 for transfer, notebook `06` on a T4; `search_seeds_xgb.py` ran on a CPU machine outside Colab). Pinned versions are in `requirements.txt`:
 
 ```bash
 python3.13 -m venv .venv
@@ -78,8 +79,17 @@ Open the notebooks in Colab, mount Google Drive and run the sections in the orde
 | 7 | 02, 03 | 20 to 27 | Zero-shot transfer, classical and deep, with statistics |
 | 8 | 02, 03 | 28 to 31 | Local tool export, conformal intervals, SHAP |
 | 9 | 02, 03 | 32, site data | Figures and website data export |
+| 10 | 04 | 36 | Flight number as an input on N-CMAPSS |
+| 11 | 05 | 37 | Preprocessing C0 to C3 compared by engine-wise cross-validation |
+| 12 | 06 | 40 | Zero-shot transfer with the target normalisation fitted on the development engines only |
+| 13 | 06 and `scripts/search_seeds_xgb.py` | 41 | FD002 searches of LSTM and XGBoost repeated with sampler seeds 0 to 3 |
 
-Trained models, saved predictions and Optuna databases are too large for this repository. They will be published as a release archive together with the manuscript; until then they are available from the authors on request.
+Steps 38 and 39 are the analyses of stored predictions in `scripts/reviewer_checks.py` and `scripts/reviewer_checks_2.py`; they need no training.
+
+Trained models, saved predictions and Optuna databases are too large for the repository itself. They are attached to the release `v1.0` of this repository:
+
+- `models_and_results_v1.0.zip`: `models/` (C-MAPSS models of seed 0, deep transfer models of all five seeds) and `results/` (metrics, predictions, tuning studies, attributions). Models that are not in the archive can be refitted with the notebooks; their predictions are included.
+- `supplementary_results_v1.0.zip`: outputs of the analyses that ran outside Colab (prefixes 33 to 35, 38, 39 and the XGBoost part of 41) and the saved protocols.
 
 ## Results website
 
